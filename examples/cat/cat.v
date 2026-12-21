@@ -60,12 +60,17 @@ HB.builders Context C & IsPreCat C.
   HB.instance Definition _ := Quiver_IsPreCat.Build C idmap comp.
 HB.end.
 
+Definition seqcomp (C : precat) (a b c : C) (g : a ~> b) (f : b ~> c) :=
+  comp a b c f g.
+
 Bind Scope cat_scope with precat.
 Arguments idmap {C} {a} : rename.
 Arguments comp {C} {a b c} : rename.
-Notation "f \; g :> T" := (@comp T _ _ _ g f)
+Arguments seqcomp {C} {a b c}.
+
+Notation "f \; g :> T" := (@seqcomp T _ _ _ f g)
   (at level 60, g, T at level 60, format "f  \;  g  :>  T", only parsing) : cat_scope.
-Notation "f \; g" := (comp g f) (only parsing) : cat_scope.
+Notation "f \; g" := (seqcomp f g) : cat_scope.
 Notation "\idmap_ a" := (@idmap _ a) (only parsing, at level 1) : cat_scope.
 Notation "f \o g" := (comp f g) : cat_scope.
 
@@ -757,8 +762,8 @@ Definition homFhom c : hom y c ~> F c := fun g => n _ (g \o xy).
 
 Lemma homFhom_natural_subdef : IsNatural C U (hom y) F homFhom.
 Proof.
-by split=> a b f /=; apply/funext => g /=;
-   rewrite /homFhom !Ucompx/= !naturalU/= Fcomp.
+split=> a b f /=; apply/funext => g /=.
+by rewrite /homFhom /comp/= !naturalU/= Fcomp.
 Qed.
 HB.instance Definition _ := homFhom_natural_subdef.
 End nat.
@@ -788,7 +793,7 @@ Definition repr_hom (fc : F c) a : hom c a ~> F a :=
   fun f => F^$ f fc.
 Arguments repr_hom / : clear implicits.
 Lemma repr_hom_subdef (fc : F c) : IsNatural _ _ _ _ (repr_hom fc).
-Proof. by split=> a b f /=; apply/funext=> x; rewrite !Ucompx/= Fcomp. Qed.
+Proof. by split=> a b f /=; apply/funext=> x; rewrite /comp/= Fcomp. Qed.
 HB.instance Definition _ {fc : F c} := repr_hom_subdef fc.
 
 Definition repr_hom_nat : F c ~> homF c := repr_hom.
@@ -806,7 +811,7 @@ Arguments repr_hom /.
 
 Lemma hom_repr_natural_subproof : IsNatural _ _ _ _ hom_repr.
 Proof.
-split=> a b f /=; apply/funext => n /=; rewrite !Ucompx/= comp1o/=.
+split=> a b f /=; apply/funext => n /=; rewrite /comp/= comp1o/=.
 by rewrite -naturalU/=; congr (n _ _); apply/esym/compo1.
 Qed.
 HB.instance Definition _ := hom_repr_natural_subproof.
@@ -814,9 +819,9 @@ HB.instance Definition _ := hom_repr_natural_subproof.
 (* show this from the previous proof *)
 Lemma hom_natural_repr_subproof : IsNatural _ _ _ _ repr_hom_nat.
 Proof.
-split=> a b f /=; apply: funext => fa /=; rewrite !Ucompx/=.
+split=> a b f /=; apply: funext => fa /=; rewrite /comp/=.
 apply: natP; apply: funext => c /=; apply: funext => d /=.
-by rewrite Fcomp Ucompx/=.
+by rewrite Fcomp.
 Qed.
 HB.instance Definition _ := hom_natural_repr_subproof.
 
